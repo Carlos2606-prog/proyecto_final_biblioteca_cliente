@@ -163,6 +163,64 @@ public class ClientController {
         }
     }
 
+    public void requestLoan(String bookCode, int days) {
+        try {
+            String response = client.sendRequest("REQUEST_LOAN;" + clean(bookCode) + ";" + days);
+            if (checkOrShow(response)) {
+                dashBoard.showMessage(payload(response));
+                refreshSearch(false);
+            }
+        } catch (Exception e) {
+            showError(e);
+        }
+    }
+
+    public void loadBooksForUserLoan() {
+        try {
+            String response = client.sendRequest("GET_BOOKS");
+            if (!checkOrShow(response)) {
+                return;
+            }
+            JsonArray books = parseArray(response);
+            java.util.List<String> items = new java.util.ArrayList<>();
+            items.add("-- Seleccione --");
+            for (int i = 0; i < books.size(); i++) {
+                JsonObject o = books.get(i).getAsJsonObject();
+                int available = o.get("availableCopies").getAsInt();
+                if (available > 0) {
+                    items.add(str(o, "code") + " - " + str(o, "title")
+                            + " (" + available + " disp.)");
+                }
+            }
+            dashBoard.getPanelRequestLoan().updateBooksList(items.toArray(new String[0]));
+        } catch (Exception e) {
+            showError(e);
+        }
+    }
+
+    public void requestLoan1(String bookCode, int days) {
+        try {
+            String response = client.sendRequest("REQUEST_LOAN;" + clean(bookCode) + ";" + days);
+            if (checkOrShow(response)) {
+                dashBoard.showMessage(payload(response));
+                dashBoard.getPanelRequestLoan().clearForm();
+                loadBooksForUserLoan();
+            }
+        } catch (Exception e) {
+            showError(e);
+        }
+    }
+
+    public void showTotalBooks(){
+        try {
+            String response = client.sendRequest("GET_TOTAL_BOOKS");
+            if (checkOrShow(response)) {
+                dashBoard.getPanelTotalBooks().updateTotal(payload(response));
+            }
+        } catch (Exception e) {
+        }
+    }
+
     public void addBook(String code, String title, String author, String kind, String year, String copies) {
         if (!isInt(code) || !isInt(year) || !isInt(copies)) {
             dashBoard.showMessage("El código, el año y las copias deben ser números enteros.");
@@ -199,6 +257,28 @@ public class ClientController {
     public void removeBook(String code) {
         try {
             String response = client.sendRequest("DELETE_BOOK;" + clean(code));
+            if (checkOrShow(response)) {
+                updateBooksTable();
+            }
+        } catch (Exception e) {
+            showError(e);
+        }
+    }
+
+    public void block(String code){
+        try {
+            String response = client.sendRequest("BLOCK_BOOK;" + clean(code));
+            if (checkOrShow(response)) {
+                updateBooksTable();
+            }
+        } catch (Exception e) {
+            showError(e);
+        }
+    } 
+
+    public void desblock(String code){
+        try {
+            String response = client.sendRequest("DESBLOCK_BOOK;" + clean(code));
             if (checkOrShow(response)) {
                 updateBooksTable();
             }
@@ -253,6 +333,14 @@ public class ClientController {
             }
         } catch (Exception e) {
             showError(e);
+        }
+    }
+
+    public void updateTotalBooks(){
+        try {
+            String response = client.sendRequest("GET_TOTAL_BOOKS");
+        } catch (Exception e) {
+            // TODO: handle exception
         }
     }
 
@@ -338,7 +426,7 @@ public class ClientController {
             if (checkOrShow(response)) {
                 dashBoard.showMessage("Préstamo registrado.");
                 dashBoard.getPanelRegisterLoan().clearForm();
-                loadBooksForLoan(); // refresca disponibilidad
+                loadBooksForLoan();
             }
         } catch (Exception e) {
             showError(e);
@@ -387,7 +475,6 @@ public class ClientController {
         }
     }
 
-  
     public void updateUserInfo() {
         try {
             String response = client.sendRequest("GET_MY_DETAILS");

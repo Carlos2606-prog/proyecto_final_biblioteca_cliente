@@ -25,6 +25,8 @@ public class DashBoard extends JFrame {
     private PanelSearchBooksUser panelSearchBooksUser;
     private PanelMyLoans panelMyLoans;
     private PanelMyDetails panelMyDetails;
+    private PanelRequestLoan panelRequestLoan;
+    private PanelTotalBooks panelTotalBooks;
 
     public DashBoard(ClientController controller) {
         this.controller = controller;
@@ -59,12 +61,15 @@ public class DashBoard extends JFrame {
         panelSearchBooksUser = new PanelSearchBooksUser(this);
         panelMyLoans = new PanelMyLoans(this);
         panelMyDetails = new PanelMyDetails(this);
+        panelRequestLoan = new PanelRequestLoan(this);
+        panelTotalBooks = new PanelTotalBooks();
 
         mainPanel.add(panelSelection, "seleccion");
         mainPanel.add(panelLoginUser, "loginUsuario");
         mainPanel.add(panelLoginAdmin, "loginAdmin");
         mainPanel.add(menuUser, "menuUsuario");
         mainPanel.add(menuAdmin, "menuAdmin");
+        menuAdmin.addContent("librosTotales", panelTotalBooks);
         menuAdmin.addContent("gestionUsuarios", panelManagementUsers);
         menuAdmin.addContent("gestionLibros", panelManagementBook);
         menuAdmin.addContent("registrarPrestamo", panelRegisterLoan);
@@ -73,6 +78,7 @@ public class DashBoard extends JFrame {
         menuUser.addContent("buscarLibrosUsuario", panelSearchBooksUser);
         menuUser.addContent("misPrestamos", panelMyLoans);
         menuUser.addContent("misDatos", panelMyDetails);
+        menuUser.addContent("solicitarPrestamo", panelRequestLoan);
     }
 
     public void showPanel(String nombrePanel) {
@@ -135,6 +141,12 @@ public class DashBoard extends JFrame {
             case "misDatos":
                 controller.updateUserInfo();
                 break;
+            case "solicitarPrestamo":
+                controller.loadBooksForUserLoan();
+                break;
+            case "librosTotales":
+                controller.showTotalBooks();
+                break;
             default:
                 break;
         }
@@ -142,6 +154,14 @@ public class DashBoard extends JFrame {
 
     public PanelManagementUsers getPanelManagementUsers() {
         return panelManagementUsers;
+    }
+
+    public PanelTotalBooks getPanelTotalBooks() {
+        return panelTotalBooks;
+    }
+
+    public PanelRequestLoan getPanelRequestLoan() {
+        return panelRequestLoan;
     }
 
     public PanelManagementBook getPanelManagementBook() {
@@ -171,7 +191,6 @@ public class DashBoard extends JFrame {
     public PanelMyDetails getPanelMyDetails() {
         return panelMyDetails;
     }
-
 
     public ClientController getController() {
         return controller;

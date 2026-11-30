@@ -28,7 +28,6 @@ public class PanelRegisterRefund extends JPanel {
         title.setForeground(Color.WHITE);
         panelTitle.add(title);
 
-        // Panel de búsqueda
         JPanel panelSearch = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 15));
         panelSearch.setBackground(new Color(240, 248, 255));
 

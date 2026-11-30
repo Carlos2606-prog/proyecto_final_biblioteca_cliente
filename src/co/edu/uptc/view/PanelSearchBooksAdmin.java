@@ -3,6 +3,7 @@ package co.edu.uptc.view;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.util.concurrent.Flow;
 
 public class PanelSearchBooksAdmin extends JPanel {
     private DashBoard dashBoard;
@@ -10,6 +11,7 @@ public class PanelSearchBooksAdmin extends JPanel {
     private JComboBox<String> cmbCriterion;
     private JTable tblResults;
     private DefaultTableModel model;
+    private JComboBox cmbDays;
 
     public PanelSearchBooksAdmin(DashBoard dashBoard) {
         this.dashBoard = dashBoard;
@@ -56,10 +58,52 @@ public class PanelSearchBooksAdmin extends JPanel {
         tblResults.setRowHeight(25);
         JScrollPane scrollPane = new JScrollPane(tblResults);
 
-
         add(paneltitle, BorderLayout.NORTH);
         add(panelSearch, BorderLayout.PAGE_START);
         add(scrollPane, BorderLayout.CENTER);
+
+        JPanel panelLoan = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 10));
+        panelLoan.setBackground(new Color(240, 248, 255));
+
+        JLabel lblDays = new JLabel("Días de préstamo:");
+        lblDays.setFont(new Font("Arial", Font.PLAIN, 14));
+        cmbDays = new JComboBox<>(new String[] { "7", "14", "21", "30" });
+        cmbDays.setFont(new Font("Arial", Font.PLAIN, 14));
+
+        JButton btnLoan = new JButton("Solicitar préstamo");
+        btnLoan.setBackground(new Color(70, 130, 180));
+        btnLoan.setForeground(Color.WHITE);
+        btnLoan.setFont(new Font("Arial", Font.BOLD, 14));
+        btnLoan.setFocusPainted(false);
+        btnLoan.addActionListener(e -> requestLoan());
+
+        panelLoan.add(lblDays);
+        panelLoan.add(cmbDays);
+        panelLoan.add(btnLoan);
+        add(panelLoan, BorderLayout.SOUTH);
+
+    }
+
+    private void requestLoan() {
+        int row = tblResults.getSelectedRow();
+        if (row < 0) {
+            dashBoard.showMessage("Seleccione un libro de la tabla");
+            return;
+        }
+        String code = model.getValueAt(row, 0).toString();
+        String title = model.getValueAt(row, 1).toString();
+        int available = Integer.parseInt(model.getValueAt(row, 6).toString());
+        if (available == 0) {
+            dashBoard.showMessage("No hay copias disponibles de \"" + title + "\"");
+            return;
+        }
+        int days = Integer.parseInt((String) cmbDays.getSelectedItem());
+        int option = JOptionPane.showConfirmDialog(this,
+                "¿Solicitar \"" + title + "\" por " + days + " días?",
+                "Confirmar préstamo", JOptionPane.YES_NO_OPTION);
+        if (option == JOptionPane.YES_OPTION) {
+            dashBoard.getController().requestLoan(code, days);
+        }
     }
 
     private void performSearch() {

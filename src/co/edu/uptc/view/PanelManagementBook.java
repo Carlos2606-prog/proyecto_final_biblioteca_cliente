@@ -63,6 +63,13 @@ public class PanelManagementBook extends JPanel {
         btnAdd.addActionListener(e -> addBook());
         row2.add(btnAdd);
 
+        JButton btnTotal = new JButton("Ver libros totales");
+        btnTotal.setBackground(new Color(70, 130, 180));
+        btnTotal.setForeground(Color.WHITE);
+        btnTotal.setFocusPainted(false);
+        btnTotal.addActionListener(e -> dashBoard.getController().showTotalBooks());
+        row2.add(btnTotal);
+
         JButton btnEdit = new JButton("Editar");
         btnEdit.setBackground(new Color(255, 165, 0));
         btnEdit.setForeground(Color.WHITE);
@@ -76,6 +83,20 @@ public class PanelManagementBook extends JPanel {
         btnDelete.setFocusPainted(false);
         btnDelete.addActionListener(e -> deleteBook());
         row2.add(btnDelete);
+
+        JButton btnBlock = new JButton("Bloquear");
+        btnBlock.setBackground(new Color(220, 20, 60));
+        btnBlock.setForeground(Color.WHITE);
+        btnBlock.setFocusPainted(false);
+        btnBlock.addActionListener(e -> block());
+        row2.add(btnBlock);
+
+        JButton btnDesblock = new JButton("Desbloquear");
+        btnDesblock.setBackground(new Color(220, 20, 60));
+        btnDesblock.setForeground(Color.WHITE);
+        btnDesblock.setFocusPainted(false);
+        btnDesblock.addActionListener(e -> desblock());
+        row2.add(btnDesblock);
 
         panelForm.add(row1);
         panelForm.add(row2);
@@ -143,6 +164,48 @@ public class PanelManagementBook extends JPanel {
                 cleanFields();
             } else {
                 dashBoard.showMessage("Complete al menos el código y el título del libro");
+            }
+        } else {
+            dashBoard.showMessage("Seleccione un libro de la tabla");
+        }
+    }
+
+    private void block() {
+        int fila = tblBooks.getSelectedRow();
+        if (fila >= 0) {
+            String code = model.getValueAt(fila, 0).toString();
+            int confirm = JOptionPane.showConfirmDialog(
+                    this,
+                    "¿Está seguro de bloquear el libro '" + model.getValueAt(fila, 1) + "'?",
+                    "Confirmar bloqueo",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.WARNING_MESSAGE);
+
+            if (confirm == JOptionPane.YES_OPTION) {
+                dashBoard.getController().block(code);
+                dashBoard.showMessage("Libro bloqueado correctamente");
+                cleanFields();
+            }
+        } else {
+            dashBoard.showMessage("Seleccione un libro de la tabla");
+        }
+    }
+
+    private void desblock() {
+        int fila = tblBooks.getSelectedRow();
+        if (fila >= 0) {
+            String code = model.getValueAt(fila, 0).toString();
+            int confirm = JOptionPane.showConfirmDialog(
+                    this,
+                    "¿Está seguro de desbloquear el libro '" + model.getValueAt(fila, 1) + "'?",
+                    "Confirmar desbloqueo",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.WARNING_MESSAGE);
+
+            if (confirm == JOptionPane.YES_OPTION) {
+                dashBoard.getController().desblock(code); 
+                dashBoard.showMessage("Libro desbloqueado correctamente");
+                cleanFields();
             }
         } else {
             dashBoard.showMessage("Seleccione un libro de la tabla");
